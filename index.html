@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cesim Global Challenge｜Decision Flow 互動式教學網頁</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121932;
+      --panel-2:#182244;
+      --text:#eaf0ff;
+      --muted:#aab6d3;
+      --accent:#7cc6ff;
+      --accent-2:#9effd5;
+      --warn:#ffd37c;
+      --good:#88f0a7;
+      --bad:#ff9b9b;
+      --border:rgba(255,255,255,.1);
+      --shadow:0 12px 30px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: "Segoe UI", "Noto Sans TC", Arial, sans-serif;
+      background:linear-gradient(180deg,#09101f 0%, #0b1020 100%);
+      color:var(--text);
+      line-height:1.7;
+    }
+    .layout{
+      display:grid;
+      grid-template-columns:280px 1fr;
+      min-height:100vh;
+    }
+    aside{
+      position:sticky;
+      top:0;
+      height:100vh;
+      padding:22px 18px;
+      border-right:1px solid var(--border);
+      background:rgba(7,12,26,.92);
+      backdrop-filter: blur(8px);
+      overflow:auto;
+    }
+    .brand{
+      font-weight:800;
+      font-size:1.15rem;
+      margin-bottom:6px;
+    }
+    .subtitle{
+      color:var(--muted);
+      font-size:.92rem;
+      margin-bottom:18px;
+    }
+    .controls{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin:16px 0 20px;
+    }
+    .toggle, .resetBtn, .nav a, .quiz button, .chip, .flow-card button{
+      border:none;
+      cursor:pointer;
+      border-radius:14px;
+      transition:.2s ease;
+    }
+    .toggle, .resetBtn{
+      padding:10px 12px;
+      background:var(--panel-2);
+      color:var(--text);
+      text-align:left;
+      border:1px solid var(--border);
+    }
+    .toggle.active{outline:2px solid var(--accent)}
+    .nav{display:flex;flex-direction:column;gap:8px}
+    .nav a{
+      display:block;
+      padding:10px 12px;
+      color:var(--text);
+      text-decoration:none;
+      background:transparent;
+      border:1px solid transparent;
+      font-size:.95rem;
+    }
+    .nav a:hover,.nav a.active{
+      background:var(--panel-2);
+      border-color:var(--border);
+    }
+    main{padding:26px 32px 80px; max-width:1200px}
+    .hero{
+      padding:28px;
+      background:linear-gradient(135deg, rgba(124,198,255,.18), rgba(158,255,213,.10));
+      border:1px solid var(--border);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      margin-bottom:24px;
+    }
+    .hero h1{margin:0 0 8px;font-size:2rem;line-height:1.2}
+    .hero p{margin:10px 0;color:var(--text)}
+    .hero .meta{color:var(--muted);font-size:.95rem}
+    .progressWrap{
+      margin-top:18px;
+      background:rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      height:14px;
+    }
+    #progressBar{
+      height:100%; width:0%;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      transition:.35s ease;
+    }
+    section{
+      margin-top:26px;
+      padding:24px;
+      background:rgba(18,25,50,.8);
+      border:1px solid var(--border);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+    }
+    h2{margin:0 0 12px;font-size:1.55rem}
+    h3{margin:18px 0 8px;font-size:1.08rem}
+    .muted{color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
+    .chip{
+      background:#223057;
+      color:#dfe9ff;
+      padding:6px 10px;
+      font-size:.9rem;
+      border:1px solid var(--border);
+    }
+    .grid-2{display:grid;grid-template-columns:1.2fr .8fr; gap:18px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr); gap:14px}
+    .card{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:16px;
+    }
+    .teacher-note{
+      display:none;
+      margin-top:14px;
+      border-left:4px solid var(--warn);
+      padding:14px 14px 14px 16px;
+      background:rgba(255,211,124,.08);
+      border-radius:0 16px 16px 0;
+    }
+    body.teacher-mode .teacher-note{display:block}
+    .flow-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:12px;
+      margin-top:16px;
+    }
+    .flow-card{
+      background:linear-gradient(180deg, rgba(124,198,255,.08), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:14px;
+      min-height:145px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .flow-card .num{font-weight:800;color:var(--accent);font-size:1.1rem}
+    .flow-card button{
+      margin-top:auto;
+      padding:8px 10px;
+      background:#24335f;
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    .hidden{display:none}
+    .quiz{
+      margin-top:18px;
+      padding:16px;
+      background:rgba(124,198,255,.06);
+      border:1px dashed rgba(124,198,255,.45);
+      border-radius:18px;
+    }
+    .quiz .q{font-weight:700;margin-bottom:10px}
+    .options{display:grid;gap:8px}
+    .options button{
+      padding:10px 12px;
+      text-align:left;
+      background:#172145;
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    .options button:hover{transform:translateY(-1px)}
+    .feedback{margin-top:10px;font-weight:700}
+    .feedback.good{color:var(--good)}
+    .feedback.bad{color:var(--bad)}
+    details{
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:10px 14px;
+      margin-top:10px;
+    }
+    summary{cursor:pointer;font-weight:700}
+    .scoreboard{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:12px;
+      margin-top:16px;
+    }
+    .score{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:16px;
+      text-align:center;
+    }
+    .score .n{font-size:2rem;font-weight:800;color:var(--accent-2)}
+    .footerNote{margin-top:20px;color:var(--muted);font-size:.92rem}
+    @media (max-width: 960px){
+      .layout{grid-template-columns:1fr}
+      aside{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--border)}
+      main{padding:18px}
+      .grid-2,.grid-3{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">Cesim Global Challenge</div>
+      <div class="subtitle">Decision Flow 互動式教學網頁</div>
+      <div class="controls">
+        <button class="toggle" id="teacherToggle">開啟老師解說模式</button>
+        <button class="resetBtn" id="resetQuiz">重設所有 Quiz</button>
+      </div>
+      <nav class="nav" id="sideNav">
+        <a href="#intro">課程導覽</a>
+        <a href="#overview">Decision Making Overview</a>
+        <a href="#market">1. Market Conditions</a>
+        <a href="#demand">2. Demand</a>
+        <a href="#production">3. Production</a>
+        <a href="#investment">4. Investments</a>
+        <a href="#rnd">5. R&amp;D</a>
+        <a href="#marketing">6. Marketing</a>
+        <a href="#logistics">7. Logistics</a>
+        <a href="#tax">8. Tax Planning</a>
+        <a href="#finance">9. Finances &amp; Budgets</a>
+        <a href="#finalQuiz">總 Quiz</a>
+      </nav>
+    </aside>
+
+    <main>
+      <section class="hero" id="intro">
+        <h1>Cesim Global Challenge：依 Decision Flow 理解模擬決策</h1>
+        <p>本網頁將 Cesim Global Challenge 的核心決策流程拆成可逐章學習的互動式內容，讓同學能按順序理解「先看市場、再估需求、接著配產能、投入研發、決定行銷、安排物流、思考稅務，最後做財務與預算」的整體邏輯。</p>
+        <p class="meta">設計重點：章節式導覽、老師解說模式、每章小 Quiz、最後總 Quiz，以及可點擊的 Decision Making Overview 教學區塊。</p>
+        <div class="progressWrap"><div id="progressBar"></div></div>
+        <div class="footerNote">建議使用方式：先看「Decision Making Overview」，再依序學習 1–9 章，最後完成總 Quiz。</div>
+      </section>
+
+      <section id="overview">
+        <h2>Decision Making Overview｜教師解說互動版</h2>
+        <p class="muted">此區將簡報中的 <strong>Decision Making Overview</strong> 轉成可點擊、可展開、便於課堂講解的互動內容。核心精神是：<strong>所有決策都不是孤立的</strong>，而是圍繞著一個 strategic intention 依序連動。</p>
+        <div class="chips">
+          <span class="chip">Strategic intention</span>
+          <span class="chip">Round-based decision making</span>
+          <span class="chip">Cross-functional interdependence</span>
+          <span class="chip">Profitable sustainable growth</span>
+        </div>
+        <div class="flow-grid" id="flowGrid"></div>
+        <div class="teacher-note">
+          <strong>老師解說重點：</strong>
+          不要把九個模組當成九張分開的表。最好的講法是：先形成策略意圖，再判斷市場與需求，接著安排供給與能力，之後才談研發、行銷、物流、稅務與財務。若順序顛倒，學生很容易「先填數字，再找理由」。
+        </div>
+      </section>
+
+      <section id="market">
+        <h2>1. Market Conditions｜先讀市場，不要先做數字</h2>
+        <div class="grid-2">
+          <div>
+            <p>Decision flow 的第一步是閱讀 market outlook，並回看上一回合結果。這一步的本質不是「收集資訊」而已，而是建立本回合的外部情境假設：市場景氣如何、哪些區域成長快、技術普及度如何變化、上一輪自己與對手做了什麼。</p>
+            <h3>本章要回答的問題</h3>
+            <div class="chips">
+              <span class="chip">哪個市場最值得投入？</span>
+              <span class="chip">哪些變數是外生的？</span>
+              <span class="chip">上一輪結果透露了什麼？</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>實務提醒</h3>
+            <p>Market outlook 是需求估計的前提，不是裝飾。若忽略市場資訊，後面在需求、產能、行銷與財務上的判斷都會偏離。</p>
+            <details><summary>常見錯誤</summary><p>學生常直接從價格或產量開始討論，卻沒有先界定各區需求成長、技術覆蓋與競爭態勢。</p></details>
+          </div>
+        </div>
+        <div class="teacher-note"><strong>老師可這樣問：</strong>「如果你們不知道市場總量大概怎麼變，後面的需求估計是在估什麼？」引導學生先區分外部環境與內部決策。</div>
+        <div class="quiz" data-quiz="q1">
+          <div class="q">小 Quiz：為什麼 decision flow 要從 Market Conditions 開始？</div>
+          <div class="options">
+            <button data-correct="true">因為後續的需求、產能與投資判斷都要建立在市場情境假設上</button>
+            <button>因為先看市場就可以直接決定股利政策</button>
+            <button>因為市場資訊只跟稅務有關</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="demand">
+        <h2>2. Demand｜需求不是憑感覺，是由市場總量、技術選擇與市占估計組成</h2>
+        <div class="grid-2">
+          <div>
+            <p>需求模組要處理三件事：估總市場需求、選擇要賣哪些技術／產品、再估自己在各市場的市占。教材也特別提醒：<strong>enabling technology forecast 不等於 demand forecast</strong>。覆蓋率只是天花板，不是自然會實現的銷量。</p>
+            <h3>估計順序</h3>
+            <ol>
+              <li>估各市場成長</li>
+              <li>決定要賣哪些技術</li>
+              <li>估各技術中的相對市占，再換算成總市場市占</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h3>需求受什麼影響？</h3>
+            <div class="chips">
+              <span class="chip">Economic conditions</span>
+              <span class="chip">Average price level</span>
+              <span class="chip">Promotion</span>
+              <span class="chip">Technology investment</span>
+              <span class="chip">Network coverage</span>
+              <span class="chip">Relative price</span>
+            </div>
+            <details><summary>為何這章很關鍵？</summary><p>因為需求估錯會連帶影響產能利用率、物流成本、缺貨、庫存、資金需求與最終股東報酬。</p></details>
+          </div>
+        </div>
+        <div class="teacher-note"><strong>老師可強調：</strong>需求頁不是單純填預測數字，而是把「市場判斷」翻譯成「產品組合與市占假設」。學生如果只估總量、不估技術結構，決策會失真。</div>
+        <div class="quiz" data-quiz="q2">
+          <div class="q">小 Quiz：下列哪一項最符合需求估計的正確邏輯？</div>
+          <div class="options">
+            <button>先決定借多少錢，再倒推出需求</button>
+            <button data-correct="true">先看市場成長與技術覆蓋，再決定產品組合與各市場市占</button>
+            <button>只要網路覆蓋率高，需求一定等於覆蓋率</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="production">
+        <h2>3. Production｜把需求翻成供給能力</h2>
+        <div class="grid-3">
+          <div class="card"><h3>Capacity</h3><p>決定既有產能夠不夠，是否要擴廠，產線如何分配到不同技術與市場。</p></div>
+          <div class="card"><h3>Cost Logic</h3><p>成本不只看單位製造費，還受產能利用率、學習曲線、外包與 ESG 製程改善影響。</p></div>
+          <div class="card"><h3>Inventory / JIT</h3><p>若採 just-in-time，需求高估時會下修生產但增加額外成本；若低估，系統不會自動往上補產。</p></div>
+        </div>
+        <p>這一章的核心是：<strong>生產決策不是追求最低成本，而是追求與需求相配的獲利供給結構</strong>。教材也提醒，成本最小化不必然等於利潤最大化。</p>
+        <div class="teacher-note"><strong>老師可這樣說：</strong>「需求是你想賣多少，生產是你能供多少。兩者如果沒有對上，不是多付成本，就是錯失銷售。」也可進一步帶出 capacity utilization 與 learning curve 的概念。</div>
+        <div class="quiz" data-quiz="q3">
+          <div class="q">小 Quiz：下列何者最貼近 Production 模組的判斷？</div>
+          <div class="options">
+            <button>只要把成本壓到最低，利潤一定最高</button>
+            <button data-correct="true">應根據需求預估、產能限制與成本結構決定自製、外包與配置</button>
+            <button>生產與物流互不相干</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="investment">
+        <h2>4. Investments｜投資是在替未來需求買選擇權</h2>
+        <p>Investment 不是單獨存在的財務題，而是對未來需求與產能瓶頸的前瞻回應。若擴產需要一到兩期才完成，那麼投資決策本質上是在今天押注未來的市場與產品結構。</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>你要思考的兩件事</h3>
+            <ul>
+              <li>未來需求是否足以支持新產能</li>
+              <li>錯過投資時機的機會成本是否更高</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>典型失誤</h3>
+            <p>只看本期現金壓力而不投資，結果下一輪需求起飛卻無法供貨；或過度投資，導致閒置產能與資本壓力。</p>
+          </div>
+        </div>
+        <div class="teacher-note"><strong>教學切入點：</strong>投資決策很適合連結 timing。好的團隊不是看到缺貨才擴廠，而是能提早辨識 demand inflection point。</div>
+        <div class="quiz" data-quiz="q4">
+          <div class="q">小 Quiz：為什麼 Investments 要放在 Production 之後討論？</div>
+          <div class="options">
+            <button>因為投資只跟會計報表格式有關</button>
+            <button data-correct="true">因為要先知道現有供給能力與未來需求缺口，才知道要不要擴充產能</button>
+            <button>因為投資不需要預測未來</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="rnd">
+        <h2>5. R&amp;D｜速度、成本與技術路徑的取捨</h2>
+        <p>R&amp;D 模組處理的是技術升級與新功能開發。教材指出，自行研發通常有一期間延遲，但授權可立即取得技術；兩者差異主要在 <strong>time-to-market</strong> 與成本結構。</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>自行研發</h3>
+            <p>較有機會建立內部能力，但需要等待；若啟用 HR 模組，還要同步考慮人力、效率、薪資與訓練。</p>
+          </div>
+          <div class="card">
+            <h3>授權購買</h3>
+            <p>速度快，可立即上線，但要支付授權費，也可能反映出能力外部化的代價。</p>
+          </div>
+        </div>
+        <div class="teacher-note"><strong>老師可引導：</strong>「這不是技術部門自己的題目，而是整體策略題。」若市場窗口很短，立即授權可能優於等待自研完成；但長期來看，自研又牽涉能力積累。</div>
+        <div class="quiz" data-quiz="q5">
+          <div class="q">小 Quiz：R&amp;D 中自研與授權的主要差異是什麼？</div>
+          <div class="options">
+            <button>兩者完全相同，只是填寫位置不同</button>
+            <button data-correct="true">自研通常較慢但有能力累積意義，授權較快但要付出授權成本</button>
+            <button>授權一定比自研便宜且更適合所有情況</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="marketing">
+        <h2>6. Marketing｜產品、價格、促銷與定位的組合拳</h2>
+        <p>在 Cesim 中，行銷組合主要包含 product（技術與功能）、price、promotion，另可搭配產品行銷策略焦點，如 Balanced、Low price、Features、Brand，或 ESG 模組下的 Sustainability。</p>
+        <div class="grid-3">
+          <div class="card"><h3>Features</h3><p>功能越多通常越有吸引力，但也提高成本；前提是你必須先有相應技術與功能來源。</p></div>
+          <div class="card"><h3>Price</h3><p>價格是需求最重要因子之一，且價格彈性在不同市場不同。</p></div>
+          <div class="card"><h3>Promotion</h3><p>促銷同時在產品、市場與全球三個層次累積效果。</p></div>
+        </div>
+        <p>重點不是把每一欄都拉高，而是讓產品定位與前面的需求判斷、R&amp;D 進度、生產能力一致。</p>
+        <div class="teacher-note"><strong>老師可提醒：</strong>學生最常犯的錯是同時想要低價、最多功能、最高促銷，卻忽略成本與能力限制。行銷不是許願，是一致性的選擇。</div>
+        <div class="quiz" data-quiz="q6">
+          <div class="q">小 Quiz：下列何者最能說明 Marketing 在模擬中的邏輯？</div>
+          <div class="options">
+            <button data-correct="true">行銷決策要和技術、成本與產能一致，否則定位無法兌現</button>
+            <button>價格是唯一因素，其他都不重要</button>
+            <button>促銷預算不會影響任何市場結果</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="logistics">
+        <h2>7. Logistics｜不是單純運貨，而是優先滿足哪個市場</h2>
+        <p>產品會依生產配置自動配送到各銷售市場，但若供給不足，<strong>delivery priorities</strong> 就變得非常重要。你必須決定：哪個市場、哪個技術優先被滿足。</p>
+        <div class="card">
+          <h3>策略含義</h3>
+          <p>當供不應求時，物流其實是在做「利潤排序」。如果某市場或某產品毛利較高，就可能應該優先供應。</p>
+        </div>
+        <div class="teacher-note"><strong>課堂上可追問：</strong>「如果你只能先滿足一個市場，應該先給誰？」讓學生把物流與獲利貢獻連起來，而不是把物流視為後勤雜務。</div>
+        <div class="quiz" data-quiz="q7">
+          <div class="q">小 Quiz：何時 Delivery Priorities 特別重要？</div>
+          <div class="options">
+            <button>當供給大幅高於需求時</button>
+            <button data-correct="true">當全球供給不足以滿足所有市場需求時</button>
+            <button>只有在稅率改變時才重要</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="tax">
+        <h2>8. Tax Planning｜用 transfer pricing 調整利潤配置，但不能脫離規範</h2>
+        <p>Tax page 讓團隊看到各地稅負與全球有效稅率，並可透過 <strong>transfer prices</strong> 在不同地區之間分配利潤與固定成本。不過模擬也設定了規範邊界：transfer price multiplier 必須介於 1 到 2 之間。</p>
+        <div class="grid-2">
+          <div class="card"><h3>本質</h3><p>不是逃稅，而是在制度約束內安排跨地區利潤配置。</p></div>
+          <div class="card"><h3>風險</h3><p>若把 tax planning 看成獨立優化，很可能與營運真實結構脫節。</p></div>
+        </div>
+        <div class="teacher-note"><strong>教學提醒：</strong>這一章最適合帶學生理解「模擬中的財務與營運連動」。沒有生產、物流與銷售流向，轉撥定價就只是空的倍數設定。</div>
+        <div class="quiz" data-quiz="q8">
+          <div class="q">小 Quiz：Transfer pricing 在模擬中的作用為何？</div>
+          <div class="options">
+            <button>直接創造需求</button>
+            <button data-correct="true">在規範範圍內調整不同地區的利潤配置與稅負結果</button>
+            <button>取代所有生產決策</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="finance">
+        <h2>9. Finances &amp; Budgets｜最後收斂成資金、結構與股東報酬</h2>
+        <p>財務決策通常是最後做，因為它要吸收前面所有營運決策的結果。這裡需要處理 treasury management、長短期負債、股利、增資或買回，以及最後的財務比率與預算檢查。</p>
+        <div class="grid-3">
+          <div class="card"><h3>Cash floor</h3><p>期末現金不能低於 2 million USD；若不足，系統會自動補短期債，而且成本較高。</p></div>
+          <div class="card"><h3>Capital structure</h3><p>槓桿越高，利率通常越高；財務不是免費的緩衝墊。</p></div>
+          <div class="card"><h3>Winning criteria</h3><p>常用指標是 cumulative total shareholder return，結合股價與股利。</p></div>
+        </div>
+        <p>最重要的觀念是：財務不是拿來修補不一致策略，而是檢查整體策略是否可持續。</p>
+        <div class="teacher-note"><strong>老師可總結：</strong>如果前面需求、產能、研發與行銷都不協調，最後財務頁面通常只是在替錯誤買單。讓學生理解「財務是結果，也是約束」。</div>
+        <div class="quiz" data-quiz="q9">
+          <div class="q">小 Quiz：為什麼 Finances &amp; Budgets 通常最後處理？</div>
+          <div class="options">
+            <button data-correct="true">因為它要反映並收斂前面各模組決策的資金需求與報酬結果</button>
+            <button>因為財務和其他頁面完全沒有關係</button>
+            <button>因為只有股利會影響績效</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <section id="finalQuiz">
+        <h2>最後總 Quiz｜你是否掌握整體 decision flow？</h2>
+        <p class="muted">完成下列 5 題，檢查自己是否已經把九個模組串成一個完整決策邏輯。</p>
+        <div class="quiz" data-quiz="f1">
+          <div class="q">1. 下列哪一個最符合正確的決策順序？</div>
+          <div class="options">
+            <button>先融資、再估需求、最後看市場</button>
+            <button data-correct="true">先看市場與前輪結果，再估需求，接著安排供給、研發、行銷、物流、稅務與財務</button>
+            <button>先決定股利，再想產品要賣什麼</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+        <div class="quiz" data-quiz="f2">
+          <div class="q">2. 若團隊高估需求，最可能連動影響哪些模組？</div>
+          <div class="options">
+            <button data-correct="true">Production、Logistics、Finances，甚至 market performance</button>
+            <button>只影響頁面美觀，不影響結果</button>
+            <button>只影響稅率，不影響產能</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+        <div class="quiz" data-quiz="f3">
+          <div class="q">3. 為什麼 R&amp;D 與 Marketing 必須連動？</div>
+          <div class="options">
+            <button>因為兩者都在同一頁</button>
+            <button data-correct="true">因為你主張的產品定位，必須由實際可供應的技術與功能來支撐</button>
+            <button>因為行銷可以取代研發</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+        <div class="quiz" data-quiz="f4">
+          <div class="q">4. 哪一句最能概括 Logistics 的策略角色？</div>
+          <div class="options">
+            <button>物流只是把貨平均送出去</button>
+            <button data-correct="true">當供應受限時，物流是在決定哪個市場與產品被優先滿足</button>
+            <button>物流只在庫存模組開啟時有用</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+        <div class="quiz" data-quiz="f5">
+          <div class="q">5. 為什麼常以 cumulative total shareholder return 作為勝負標準？</div>
+          <div class="options">
+            <button data-correct="true">因為它綜合了股價變動與股利，較能反映整體長期績效</button>
+            <button>因為它只看短期營收</button>
+            <button>因為它和策略品質沒有任何關係</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="scoreboard">
+          <div class="score"><div>已完成題數</div><div class="n" id="answeredCount">0</div></div>
+          <div class="score"><div>答對題數</div><div class="n" id="correctCount">0</div></div>
+          <div class="score"><div>正確率</div><div class="n" id="accuracy">0%</div></div>
+        </div>
+        <div class="footerNote">建議老師在課堂上先讓學生各自作答，再回到 Overview 重新串連整體因果鏈。</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const flowData = [
+      {num:'1', title:'Market conditions', detail:'讀市場展望，分析前一回合結果，先定義外部情境。'},
+      {num:'2', title:'Demand', detail:'估總市場需求、技術組合與市場占有率。'},
+      {num:'3', title:'Production', detail:'決定產能、配置、外包、流程改善與庫存／採購。'},
+      {num:'4', title:'Investments', detail:'根據未來需求預估，判斷是否投資新產能。'},
+      {num:'5', title:'R&D', detail:'自研或授權，處理新技術與新功能的 time-to-market。'},
+      {num:'6', title:'Marketing', detail:'決定功能、定價、促銷與定位焦點。'},
+      {num:'7', title:'Logistics', detail:'供應不足時，安排各市場與各技術的交貨優先順序。'},
+      {num:'8', title:'Tax planning', detail:'用 transfer pricing 在規範內安排利潤配置。'},
+      {num:'9', title:'Finances & Budgets', detail:'整合資金需求、資本結構、股利與財務指標。'}
+    ];
+
+    const flowGrid = document.getElementById('flowGrid');
+    flowData.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'flow-card';
+      card.innerHTML = `
+        <div class="num">${item.num}</div>
+        <div><strong>${item.title}</strong></div>
+        <div class="muted hidden">${item.detail}</div>
+        <button>展開說明</button>
+      `;
+      const btn = card.querySelector('button');
+      const detail = card.querySelector('.muted');
+      btn.addEventListener('click', () => {
+        detail.classList.toggle('hidden');
+        btn.textContent = detail.classList.contains('hidden') ? '展開說明' : '收合說明';
+      });
+      flowGrid.appendChild(card);
+    });
+
+    const teacherToggle = document.getElementById('teacherToggle');
+    teacherToggle.addEventListener('click', ()=>{
+      document.body.classList.toggle('teacher-mode');
+      const active = document.body.classList.contains('teacher-mode');
+      teacherToggle.textContent = active ? '關閉老師解說模式' : '開啟老師解說模式';
+      teacherToggle.classList.toggle('active', active);
+    });
+
+    const quizState = {};
+    function updateStats(){
+      const all = Object.values(quizState);
+      const answered = all.length;
+      const correct = all.filter(Boolean).length;
+      document.getElementById('answeredCount').textContent = answered;
+      document.getElementById('correctCount').textContent = correct;
+      document.getElementById('accuracy').textContent = answered ? Math.round(correct/answered*100) + '%' : '0%';
+      document.getElementById('progressBar').style.width = Math.min(100, answered/14*100) + '%';
+      localStorage.setItem('cesimQuizState', JSON.stringify(quizState));
+    }
+
+    document.querySelectorAll('.quiz').forEach(quiz => {
+      const key = quiz.dataset.quiz;
+      const feedback = quiz.querySelector('.feedback');
+      quiz.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', ()=>{
+          const isCorrect = btn.dataset.correct === 'true';
+          quizState[key] = isCorrect;
+          feedback.textContent = isCorrect ? '答對了：你抓到這一章的核心邏輯。' : '再想想：回頭看本章重點，留意前後模組的連動。';
+          feedback.className = 'feedback ' + (isCorrect ? 'good' : 'bad');
+          updateStats();
+        });
+      });
+    });
+
+    const saved = localStorage.getItem('cesimQuizState');
+    if(saved){
+      try{
+        Object.assign(quizState, JSON.parse(saved));
+        updateStats();
+      }catch(e){}
+    }
+
+    document.getElementById('resetQuiz').addEventListener('click', ()=>{
+      Object.keys(quizState).forEach(k => delete quizState[k]);
+      document.querySelectorAll('.feedback').forEach(el => {
+        el.textContent='';
+        el.className='feedback';
+      });
+      localStorage.removeItem('cesimQuizState');
+      updateStats();
+    });
+
+    const navLinks = document.querySelectorAll('#sideNav a');
+    const sections = [...navLinks].map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, {rootMargin:'-35% 0px -50% 0px', threshold:0});
+    sections.forEach(sec => observer.observe(sec));
+    updateStats();
+  </script>
+</body>
+</html>
